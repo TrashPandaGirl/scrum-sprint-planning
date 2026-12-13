@@ -127,10 +127,15 @@ Avatar palette: `#9FE1CB #B5D4F4 #F4C0D1 #FAC775 #CED0F6 #C0DD97 #F5C4B3`.
 - Spacing: grid gaps 10px; section gaps ~20px.
 
 ## Assets
-No images. UI icons (theme, clipboard, trash, folder, gear, close) are inline SVG symbols from a sprite at the top of `<body>` (stroke `currentColor`, class `.ico`, `aria-hidden`; icon-only buttons carry an `aria-label`). Remaining glyphs are plain Unicode (◑ ▶ ✓ × ‹ ›); decorative emoji only appear inside German copy (wizard options, toasts). External libs via CDN: html2canvas 1.4.1, jsPDF 2.5.1 (PDF planning sheet).
+Logo: sprint loop with check mark (`icon/sprint-planner.svg`), embedded in the HTML as a data-URI favicon, so the app stays one file. No other images. UI icons (theme, clipboard, trash, folder, gear, close) are inline SVG symbols from a sprite at the top of `<body>` (stroke `currentColor`, class `.ico`, `aria-hidden`; icon-only buttons carry an `aria-label`). Remaining glyphs are plain Unicode (◑ ▶ ✓ × ‹ ›); decorative emoji only appear inside German copy (wizard options, toasts). External libs via CDN: html2canvas 1.4.1, jsPDF 2.5.1 (PDF planning sheet).
 
 ## Files
 - `scrum-sprint-planner.html` — complete source (CSS in `<style>`, markup, JS in `<script>`). Key functions: `getAustrianHolidays`, `memberSprintCapacity`, `teamTotalCapacity`, `recalc`, `toggleSprintStarted`, `confirmEndSprint`, `syncSprintToVelocity`, `newSprint`, `deleteSprint`, `applyModules`, `renderVelocityChart`, `exportFile`/`handleImport`, `saveToLocal`/`loadFromLocal`.
+
+## Desktop icon
+The favicon only shows in the browser tab. A file's desktop icon comes from the operating system and is not part of the HTML, so it is lost on download and has to be set once per computer:
+- **macOS:** open `icon/sprint-planner.icns` in Preview, ⌘A, ⌘C. Select the HTML file in Finder, ⌘I, click the small icon at the top left, ⌘V.
+- **Windows:** HTML files cannot have their own icon, but shortcuts can. Create a shortcut to the file, then Properties → Change Icon → `icon/sprint-planner.ico`.
 
 ## Tests
 Unit tests for the holiday and capacity calculations live in `tests/` and run with `npm test` (Node's built-in test runner, no dependencies). `tests/load-calc.js` extracts the pure functions directly from `scrum-sprint-planner.html`, so the tests always cover the shipped code and the app stays a single file.
