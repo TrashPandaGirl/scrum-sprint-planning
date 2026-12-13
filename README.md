@@ -29,7 +29,7 @@ Single page, max-width 980px, padding 24px 20px. Top bar + 4 tabs.
 7. Abwesenheiten: one team × days table (`renderMemberAbsences`). Rows = members (sticky name column), columns = sprint days with a divider before each Monday; last column "Tage" = available / possible workdays; footer "Anwesend" = people present per day (amber below half the team). Click cycles available → half (½) → absent (✕); mouse/pen drag along a row paints that state across every day passed; touch only taps (so scrolling never edits); arrow keys move focus (roving tabindex), Enter/Space cycle. Holidays (blue, name in header), weekends (muted) and a member's non-working days (hatched) are not editable. On narrow screens the table scrolls inside its own container with a right edge shadow. Legend chips above.
 
 ### Tab „Team"
-Member list (name, role, focus %, weekly hours, workdays Mo–So checkboxes, optional per-member meeting hours overriding sprint default), **Meetings** default hours per sprint, roles list (add/rename/delete).
+Member list (name, role, focus %, weekly hours, workdays Mo–So checkboxes, optional per-member meeting hours overriding sprint default, **„Liefert Story Points“** checkbox), **Meetings** default hours per sprint, roles list (add/rename/delete).
 
 ### Tab „Velocity" (hidden if module off)
 Metrics: Ø 3 Sprints, Ø 5 Sprints (with adjusted Ø), Höchstwert, Trend. Inline SVG chart: bars per sprint, dashed red Ø3 line, adjusted-SP diamonds. Editable history table (sprint label, SP, adjusted SP); auto-sorted numerically when all labels contain numbers. Starts empty.
@@ -63,6 +63,7 @@ Module toggles (see State), KPI toggles, setup wizard, reset.
 - Actual (brutto) = same, minus absences (half day = 0.5).
 - Meeting deduction = meetingHours × (actual ÷ theoretical max), i.e. meetings shrink proportionally with absence.
 - Net = max(0, actual − meeting deduction) × focus%. In „days" unit: net ÷ daily rate.
+- **Who counts:** velocity measures delivered story points, so team capacity, recommendation and forecasts only use members with „Liefert Story Points“ (`deliversSP(m)`, `velocityMembers()`). While `deliversSP` is not set, the role decides: Scrum Master and Product Owner off, everyone else on. The others stay visible in the absence grid (incl. „Anwesend“), the capacity list and the planning sheet, marked „ohne SP“.
 - **Commitment recommendation** (hero of the Story Points section, `commitmentRecommendation(avgVel)`): capacity ratio = Σ available gross hours (after holidays and absences) ÷ Σ gross hours of a full sprint of the same length (member workdays only, no holidays, no absences). Target = Ø velocity of the last 3 sprints × ratio; the range shown is round(target × 0.9)–round(target). States: no velocity history or velocity module off → shows the capacity % only; no workdays/members → error text; the planned value is rated "im Bereich" (green), "über" (amber) or "unter" (neutral, framed as buffer) and drawn as a marker on the range scale.
 - **Velocity forecast (Monte Carlo)** (`velocityForecast(history, ratio, planned)`, inside the commitment card): 10,000 runs; each run draws one of the last 6 sprints' SP (SP > 0) at random and scales it by this sprint's capacity ratio. Shows the probability of reaching the planned SP and the SP reached with 50 / 85 / 95 % certainty, plus one column per possible outcome: height = SP (zero baseline), share of runs on top, SP below, columns ≥ plan in brand color, dashed „Plan N“ line. Seeded PRNG (from the history and the ratio) so numbers stay stable across re-renders. Needs ≥ 3 sprints of history; hidden when the velocity module is off. With a one-sprint horizon it reproduces the spread of the sampled sprints, so probabilities move in steps of about 1/n.
 - **Backlog forecast (Monte Carlo)** (Velocity tab, `backlogForecast(history, backlog, firstRatio)` + `forecastSprintEnd(k)`): 10,000 runs; each run draws past sprints' SP (last 6, SP > 0) until the remaining backlog is done. The first simulated sprint is the current one, scaled by its capacity ratio; later sprints assume full capacity. Sprint end dates follow „+ Nächster Sprint" (start on the previous end, same length). Shows sprints/dates for 50 / 85 / 95 % certainty, the probability of finishing by an optional target date, and a cumulative bar chart per sprint (bars ≥ 85 % in brand color, dashed 85 % line, target sprint outlined). States: < 3 sprints of history, no backlog entered, > 52 sprints (error).
@@ -76,7 +77,7 @@ state = {
               committedSP, completedSP, goals:[{id,text,done}], notes,
               dayStates:{ 'YYYY-MM-DD:memberId':'half'|'absent' },
               status:'open'|'running'|'ended' }],
-  members: [{ id, name, role, focus, workDays:[1..5], weeklyHours, meetingHours|null }],
+  members: [{ id, name, role, focus, workDays:[1..5], weeklyHours, meetingHours|null, deliversSP?:boolean }],
   roles: [string], velocity: [{ sprint, sp, adjustedSp }],
   backlog: { sp, target:'YYYY-MM-DD'|'' },   // Backlog-Prognose inputs
   kpis: { goal, commit },
