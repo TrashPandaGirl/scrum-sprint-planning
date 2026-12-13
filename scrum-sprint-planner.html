@@ -194,7 +194,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
 .del-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:16px;}
 .del-btn:hover{color:var(--text);background:var(--bg2);}
-.member-expand{padding:10px 0 4px 40px;border-bottom:0.5px solid var(--border);}
+.member-expand{padding:10px 0 12px 40px;border-bottom:0.5px solid var(--border);}
 .workday-checks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 .day-check{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);cursor:pointer;}
 .day-check input{accent-color:var(--blue);cursor:pointer;}
@@ -622,7 +622,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div class="section-header"><span class="section-label">Teammitglieder</span><button type="button" class="btn" onclick="addMember()">+ Mitglied</button></div>
       <div class="card">
         <div class="info-note">
-          <strong style="color:var(--text)">Fokus %</strong> = welcher Anteil der reinen Arbeitszeit realistisch für Sprint-Arbeit zur Verfügung steht (nach Abzug von Meetings, Refinements, Support, Slack, etc.). Typisch 60–80% bei Devs, 40–60% bei Scrum Mastern.
+          <strong style="color:var(--text)">Fokus %</strong> = welcher Anteil der reinen Arbeitszeit realistisch für Sprint-Arbeit zur Verfügung steht (nach Abzug von Meetings, Refinements, Support, Slack, etc.). Typisch 60–80% bei Devs, 40–60% bei Scrum Mastern.<br>
+          <strong>Liefert Story Points</strong> = zählt für Team-Kapazität, SP-Empfehlung und Prognosen. Bei Scrum Master und Product Owner ist das standardmäßig aus; ihre Abwesenheiten bleiben trotzdem sichtbar.
         </div>
         <div class="col-header"><span></span><span>Name</span><span>Rolle</span><span title="Anteil der Arbeitszeit für Sprint-Arbeit">Fokus % ⓘ</span><span></span></div>
         <div id="memberList"></div>
@@ -1020,7 +1021,12 @@ function memberSprintCapacity(m){
   if(sp.unit==='days'){const dh=memberDailyRate(m);return dh>0?netH/dh:0;}
   return netH;
 }
-function teamTotalCapacity(){return state.members.reduce((s,m)=>s+memberSprintCapacity(m),0);}
+// Velocity measures delivered story points, so only people who deliver them count for team
+// capacity, recommendation and forecasts. Until it is set per person, the role decides.
+const NON_DELIVERING_ROLE=/^\s*(scrum[\s-]*master|product[\s-]*owner|sm|po)([:*_]?in)?\s*$/i;
+function deliversSP(m){return typeof m.deliversSP==='boolean'?m.deliversSP:!NON_DELIVERING_ROLE.test(m.role||'');}
+function velocityMembers(){return state.members.filter(deliversSP);}
+function teamTotalCapacity(){return velocityMembers().reduce((s,m)=>s+memberSprintCapacity(m),0);}
 
 // ─── Commitment recommendation ───────────────────────────────────────────────
 // Gross hours a member would have in a full sprint of this length: no holidays, no absences.
@@ -1035,11 +1041,12 @@ function memberAbsenceDays(m){
     return n+(st==='absent'?1:st==='half'?0.5:0);
   },0);
 }
-// Average velocity scaled by the share of a full sprint the team is available.
+// Average velocity scaled by the share of a full sprint the delivering members are available.
 // The range runs from 90 % of that target (buffer) up to the target itself.
 function commitmentRecommendation(avgVel){
-  const base=state.members.reduce((s,m)=>s+memberBaselineHours(m),0);
-  const avail=state.members.reduce((s,m)=>s+memberAvailableHours(m),0);
+  const team=velocityMembers();
+  const base=team.reduce((s,m)=>s+memberBaselineHours(m),0);
+  const avail=team.reduce((s,m)=>s+memberAvailableHours(m),0);
   const ratio=base>0?avail/base:0;
   const target=avgVel*ratio;
   return{
@@ -1047,7 +1054,7 @@ function commitmentRecommendation(avgVel){
     low:Math.round(target*0.9),
     high:Math.round(target),
     holidays:getSprintDays().filter(d=>!isWeekend(d)&&isHoliday(fmtDate(d))).length,
-    absenceDays:state.members.reduce((s,m)=>s+memberAbsenceDays(m),0),
+    absenceDays:team.reduce((s,m)=>s+memberAbsenceDays(m),0),
   };
 }
 
@@ -1451,7 +1458,7 @@ function renderRecommendation(){
   if(r.ratio===0){
     card.dataset.state='error';
     val.textContent='–';
-    $('commitWhy').textContent=state.members.length?'Keine Kapazität: In diesem Zeitraum hat niemand Arbeitstage. Prüf Start und Ende.':'Noch kein Team. Leg im Tab Team Mitglieder an.';
+    $('commitWhy').textContent=state.members.length&&!velocityMembers().length?'Niemand im Team liefert Story Points. Setz im Tab Team bei mindestens einer Person das Häkchen.':state.members.length?'Keine Kapazität: In diesem Zeitraum hat niemand Arbeitstage. Prüf Start und Ende.':'Noch kein Team. Leg im Tab Team Mitglieder an.';
   }else if(!mod('velocity')||!history){
     card.dataset.state='empty';
     val.textContent=`${pct} %`;
@@ -1620,6 +1627,18 @@ function renderCapacityDetail(){
     const utilPct=max>0?Math.round((cap/max)*100):0;
     const sharePct=total>0?Math.round((cap/total)*100):0;
     const col=COLORS[i%COLORS.length];
+    if(!deliversSP(m)){
+      const maxH=memberTheoreticalMaxHours(m);
+      html+=`<div class="cap-row">
+      <div class="avatar" style="background:${col};color:#333">${m.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+      <div>
+        <div style="font-size:13px;font-weight:500">${m.name}<span class="tag">${m.role}</span></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:3px">${maxH>0?Math.round(memberAvailableHours(m)/maxH*100):0}% verfügbar · liefert keine Story Points, zählt nicht zur Team-Kapazität</div>
+      </div>
+      <div style="font-size:13px;text-align:right;color:var(--text3)">–</div>
+    </div>`;
+      return;
+    }
     const barColor=utilPct>=70?'var(--green)':utilPct>=40?'var(--amber)':'var(--red)';
     html+=`<div class="cap-row">
       <div class="avatar" style="background:${col};color:#333">${m.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
@@ -1711,7 +1730,7 @@ function renderMemberAbsences(){
   h+='<th scope="col" class="abs-sum">Tage</th></tr></thead><tbody>';
   state.members.forEach((m,mi)=>{
     const initials=m.name.split(' ').map(x=>x[0]).join('').slice(0,2);
-    h+=`<tr data-member="${m.id}"><th scope="row" class="abs-who"><div class="abs-person"><span class="avatar" style="background:${COLORS[mi%COLORS.length]};color:#333">${esc(initials)}</span><span>${esc(m.name)}<small>${esc(m.role)}</small></span></div></th>`;
+    h+=`<tr data-member="${m.id}"><th scope="row" class="abs-who"><div class="abs-person"><span class="avatar" style="background:${COLORS[mi%COLORS.length]};color:#333">${esc(initials)}</span><span>${esc(m.name)}<small>${esc(m.role)}${deliversSP(m)?'':' · ohne SP'}</small></span></div></th>`;
     days.forEach((d,di)=>{
       const kind=absDayKind(m,d);
       if(kind!=='work'){
@@ -1831,7 +1850,7 @@ function renderMembers(){
     html+=`<div class="member-row">
       <div class="avatar" style="background:${col};color:#333">${m.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
       <input value="${m.name}" onchange="state.members[${i}].name=this.value;recalc()" onblur="renderCapacityDetail()">
-      <select onchange="state.members[${i}].role=this.value;recalc()">${roleOpts.replace(`value="${m.role}"`,`value="${m.role}" selected`)}</select>
+      <select onchange="state.members[${i}].role=this.value;recalc();renderMembers()">${roleOpts.replace(`value="${m.role}"`,`value="${m.role}" selected`)}</select>
       <input type="number" value="${m.focus}" min="0" max="100" placeholder="Fokus %" onchange="state.members[${i}].focus=Number(this.value);recalc()">
       <button type="button" class="del-btn" tabindex="-1" onclick="state.members.splice(${i},1);renderMembers();recalc()" aria-label="Löschen">✕</button>
     </div>
@@ -1844,6 +1863,7 @@ function renderMembers(){
         <span style="margin-left:12px;font-size:12px;color:var(--text2)" title="Eigene Meeting-Last. Leer = globaler Default aus Sprint-Tab.">Meetings h/Sprint:</span>
         <input type="number" value="${m.meetingHours===null||m.meetingHours===undefined?'':m.meetingHours}" min="0" step="0.5" placeholder="(${Number(curSprint().meetingHours)||0})" style="width:64px;font-size:12px;padding:3px 6px;border:0.5px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-family:inherit" onchange="state.members[${i}].meetingHours=this.value===''?null:Number(this.value);recalc();renderMembers()">
       </div>
+      <label class="day-check"><input type="checkbox" ${deliversSP(m)?'checked':''} onchange="state.members[${i}].deliversSP=this.checked;recalc()"> Liefert Story Points</label>
     </div>`;
   });
   el.innerHTML=html;
@@ -2106,7 +2126,9 @@ function buildReportHTML(){
     const bOnDay=ds==='available'?brutto:ds==='half'?brutto*0.5:0;
     return Math.max(0,bOnDay-mpd)*(mCap?(m.focus/100):1);
   }
-  const teamDailyMax=state.members.reduce((s,m)=>{
+  // With capacity on, the heatmap shows delivery capacity; without it, plain attendance of everyone
+  const heatMembers=mCap?velocityMembers():state.members;
+  const teamDailyMax=heatMembers.reduce((s,m)=>{
     const totalWD=getSprintDays().filter(d=>m.workDays.includes(d.getDay())&&!isHoliday(fmtDate(d))).length;
     const mpd=(mCap&&totalWD>0)?memberMeetingHours(m)/totalWD:0;
     return s+Math.max(0,memberDailyRate(m)-mpd)*(mCap?(m.focus/100):1);
@@ -2119,7 +2141,7 @@ function buildReportHTML(){
     const holiday=isHoliday(k);
     if(weekend){dayCells+=`<div style="background:#f0efe8;border-radius:4px;padding:3px 2px;text-align:center;font-size:9px;color:#c0bfba">${d.getDate()}<br><span style="font-size:7px">${DAYS_DE[d.getDay()]}</span></div>`;return;}
     if(holiday){dayCells+=`<div style="background:#E6F1FB;border:1px solid #378ADD;border-radius:4px;padding:3px 2px;text-align:center;font-size:9px;color:#185FA5">${d.getDate()}<br><span style="font-size:7px">${DAYS_DE[d.getDay()]}</span></div>`;return;}
-    const actual=state.members.reduce((s,m)=>s+memberDailyCapOnDate(m,k),0);
+    const actual=heatMembers.reduce((s,m)=>s+memberDailyCapOnDate(m,k),0);
     const pct=teamDailyMax>0?Math.round((actual/teamDailyMax)*100):100;
     let bg,border,textColor;
     if(pct>=85){bg='#EAF3DE';border='#97C459';textColor='#3B6D11';}
@@ -2141,7 +2163,7 @@ function buildReportHTML(){
     memberRows+=`<tr>
       <td style="font-weight:500;font-size:10px;padding:3px 5px">${m.name}</td>
       <td style="font-size:10px;color:#6b6a65;padding:3px 5px">${m.role}</td>
-      ${mCap?`<td style="font-size:10px;padding:3px 5px;text-align:right">${m.focus}%</td>
+      ${mCap&&!deliversSP(m)?`<td colspan="3" style="font-size:9px;color:#6b6a65;padding:3px 5px;text-align:right">ohne SP</td>`:mCap?`<td style="font-size:10px;padding:3px 5px;text-align:right">${m.focus}%</td>
       <td style="font-weight:500;font-size:10px;white-space:nowrap;padding:3px 5px;text-align:right">${Math.round(c*10)/10}${unit}</td>
       <td style="padding:3px 5px;width:55px"><div style="background:#eeede8;border-radius:3px;height:5px;width:50px;overflow:hidden"><div style="height:100%;width:${utilPct}%;background:${barColor};border-radius:3px"></div></div></td>`:''}
     </tr>`;
