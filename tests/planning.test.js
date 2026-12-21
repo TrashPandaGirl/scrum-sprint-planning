@@ -89,3 +89,14 @@ test('runs parameter: more runs, same seed per setting, stable numbers', () => {
   assert.deepEqual(plain([a.p50, a.p85, a.pPlanned]), plain((({ p50, p85, pPlanned }) => [p50, p85, pPlanned])(velocityForecast(h, 0.9, 24, 50000))));
   assert.equal(backlogForecast(h, 200, [1, 0.8], 100000).runs, 100000);
 });
+
+test('next sprint: „+ Nächster Sprint“ finds a sprint created ahead instead of adding a duplicate', () => {
+  const sprints = [sprint(13, '2025-03-03', '2025-03-16'), sprint(14, '2025-03-17', '2025-03-30'), sprint(15, '2025-03-31', '2025-04-13')];
+  const at = idx => loadCalc({ currentSprintIdx: idx, members: [], sprints }).nextSprintIndex();
+  assert.equal(at(0), 1);   // from 13: 14 exists
+  assert.equal(at(1), 2);   // from 14: 15 exists (e.g. created via „Anlegen“)
+  assert.equal(at(2), -1);  // from 15: no 16 yet, so a new one gets created
+  // Numbers loaded from older files may be strings
+  const str = loadCalc({ currentSprintIdx: 0, members: [], sprints: [{ ...sprints[0], nr: '13' }, { ...sprints[1], nr: '14' }] });
+  assert.equal(str.nextSprintIndex(), 1);
+});
