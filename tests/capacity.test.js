@@ -4,7 +4,7 @@ const { loadCalc } = require('./load-calc');
 
 // Sprint 2025-03-03 (Mo) … 2025-03-16 (So): 10 workdays, no holidays.
 const PLAIN = { start: '2025-03-03', end: '2025-03-16' };
-// Sprint 2025-04-14 … 2025-04-27: Karfreitag (18th) + Ostermontag (21st) → 8 workdays.
+// Sprint 2025-04-14 … 2025-04-27: Ostermontag (21st) → 9 workdays (Karfreitag, 18th, is a workday).
 const EASTER = { start: '2025-04-14', end: '2025-04-27' };
 
 const member = (o = {}) => ({ id: 1, name: 'T', role: 'Developer', focus: 100, workDays: [1, 2, 3, 4, 5], weeklyHours: 40, meetingHours: null, ...o });
@@ -21,7 +21,7 @@ test('sprint days are inclusive; workdays skip weekends', () => {
 });
 
 test('workdays skip public holidays', () => {
-  assert.equal(setup({ sprint: EASTER }).getSprintWorkdays().length, 8);
+  assert.equal(setup({ sprint: EASTER }).getSprintWorkdays().length, 9);
 });
 
 test('empty start/end gives no days', () => {
@@ -65,11 +65,11 @@ test('meetings larger than available hours never go negative', () => {
 
 test('public holidays reduce capacity', () => {
   const { memberSprintCapacity } = setup({ sprint: EASTER });
-  near(memberSprintCapacity(member()), 64);
+  near(memberSprintCapacity(member()), 72);
 });
 
 test('holiday on a non-working day of a part-timer costs nothing', () => {
-  // Mo–Mi worker: Karfreitag (Fr) irrelevant, Ostermontag (Mo) removed → 5 days × 8 h.
+  // Mo–Mi worker: Ostermontag (Mo) removed → 5 days × 8 h.
   const { memberSprintCapacity } = setup({ sprint: EASTER });
   near(memberSprintCapacity(member({ weeklyHours: 24, workDays: [1, 2, 3] })), 40);
 });
@@ -91,8 +91,8 @@ test('meeting hours shrink proportionally with absence', () => {
 });
 
 test('absence on a weekend or holiday has no effect', () => {
-  const { memberSprintCapacity } = setup({ sprint: EASTER, dayStates: { '2025-04-18:1': 'absent', '2025-04-19:1': 'absent' } });
-  near(memberSprintCapacity(member()), 64);
+  const { memberSprintCapacity } = setup({ sprint: EASTER, dayStates: { '2025-04-21:1': 'absent', '2025-04-19:1': 'absent' } });
+  near(memberSprintCapacity(member()), 72);
 });
 
 test('absence is per member', () => {

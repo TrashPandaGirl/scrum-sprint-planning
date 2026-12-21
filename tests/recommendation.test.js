@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { loadCalc } = require('./load-calc');
 
 const PLAIN = { start: '2025-03-03', end: '2025-03-16' };   // 10 workdays, no holidays
-const EASTER = { start: '2025-04-14', end: '2025-04-27' };  // Karfreitag + Ostermontag on weekdays
+const EASTER = { start: '2025-04-14', end: '2025-04-27' };  // Ostermontag on a weekday (Karfreitag is a workday)
 
 const member = (o = {}) => ({ id: 1, focus: 70, workDays: [1, 2, 3, 4, 5], weeklyHours: 40, meetingHours: null, ...o });
 const setup = ({ sprint = PLAIN, dayStates = {}, members = [member()] } = {}) =>
@@ -21,10 +21,10 @@ test('full sprint: ratio 1, range is 90–100 % of average velocity', () => {
 
 test('holidays shrink the ratio and are counted only on weekdays', () => {
   const r = setup({ sprint: EASTER }).commitmentRecommendation(30);
-  near(r.ratio, 0.8);           // 8 of 10 workdays
-  assert.equal(r.high, 24);
-  assert.equal(r.low, 22);      // 21.6 rounds to 22
-  assert.equal(r.holidays, 2);  // Ostersonntag (Sunday) not counted
+  near(r.ratio, 0.9);           // 9 of 10 workdays
+  assert.equal(r.high, 27);
+  assert.equal(r.low, 24);      // 24.3 rounds to 24
+  assert.equal(r.holidays, 1);  // Ostersonntag (Sunday) not counted
 });
 
 test('absences shrink the ratio; half days count 0.5', () => {
@@ -49,13 +49,13 @@ test('part-timer: baseline uses only their own workdays', () => {
   const { memberBaselineHours, memberAvailableHours } = setup({ sprint: EASTER });
   const m = member({ weeklyHours: 24, workDays: [1, 2, 3] });
   near(memberBaselineHours(m), 6 * 8);   // Mo–Mi over two weeks
-  near(memberAvailableHours(m), 5 * 8);  // Ostermontag removed, Karfreitag irrelevant
+  near(memberAvailableHours(m), 5 * 8);  // Ostermontag removed
 });
 
 test('absence on a holiday or weekend is not counted twice', () => {
-  const r = setup({ sprint: EASTER, dayStates: { '2025-04-18:1': 'absent', '2025-04-19:1': 'absent' } }).commitmentRecommendation(30);
+  const r = setup({ sprint: EASTER, dayStates: { '2025-04-21:1': 'absent', '2025-04-19:1': 'absent' } }).commitmentRecommendation(30);
   assert.equal(r.absenceDays, 0);
-  near(r.ratio, 0.8);
+  near(r.ratio, 0.9);
 });
 
 test('no members or no workdays: ratio 0, range 0', () => {
