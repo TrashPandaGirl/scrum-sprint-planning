@@ -43,3 +43,16 @@ Entscheidung User: Vorschau-Liste „Nächste Sprints“ im Velocity-Tab (2026-1
   (n, 100.000 Durchläufe: alle drei Prognosen zusammen 42 ms), gespeichert über Neuladen, Fokus aus (Feld weg, Grid
   ohne Lücke, Kapazität 14,3 → 19,4 d), 400 px hell, dunkel, keine Konsolenfehler.
 - Nebenbei behoben: toggleModule setzte bei fehlendem Modul-Eintrag !undefined = true, der erste Klick tat nichts.
+
+# README als Anleitung für Scrum Master (branch readme-anleitung)
+- [x] Alte README unverändert nach docs/DEVELOPMENT.md, Verweise geprüft (nur tasks/lessons.md angepasst)
+- [x] Verhalten aus scrum-sprint-planner.html nachgelesen (UI-Texte, WIZARD_STEPS, MODULE_DEFS, Rechenfunktionen)
+- [x] 6 Screenshots mit erfundenem Team „Polarstern“ und erfundener Jira-CSV (headless Chrome, 1210 px breit) in docs/img/
+- [x] Neue README auf Deutsch: Download, Inhalt, Start, Daten, Erste Schritte, Sprint planen, Lebenszyklus,
+      Velocity, Flow, Einstellungen, Grenzen/FAQ, Glossar, Verweis auf docs/DEVELOPMENT.md und npm test
+- [x] Prüfen: npm test, HTML unverändert, Links und Bilder im Repo
+
+## Review README
+- Beim Nachprüfen gefunden, nicht behoben (Tool bleibt unverändert): „+ Nächster Sprint“ legt eine doppelte
+  Sprint-Nummer an, wenn der nächste Sprint schon über „Nächste Sprints“ → „Anlegen“ existiert (13,14,15,16,16).
+  README gibt dafür einen Tipp. Außerdem zählt Karfreitag als Feiertag (in Österreich seit 2019 kein allgemeiner Feiertag mehr).
