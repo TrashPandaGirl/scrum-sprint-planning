@@ -21,7 +21,7 @@ const source = [
 function loadCalc(state) {
   const ctx = vm.createContext({ state });
   vm.runInContext(
-    `${source}\n;this.api={getAustrianHolidays,HOLIDAYS,isHoliday,isWorkday,getSprintDays,getSprintWorkdays,memberDailyRate,memberMeetingHours,memberTheoreticalMaxHours,memberTheoreticalMax,memberSprintCapacity,teamTotalCapacity,deliversSP,velocityMembers,memberAvailableHours,memberBaselineHours,memberAbsenceDays,commitmentRecommendation,velocityForecast,backlogForecast,forecastSprintEnd,PALETTES,derivePalette,contrastRatio,mixHex};`,
+    `${source}\n;this.api={getAustrianHolidays,HOLIDAYS,isHoliday,isWorkday,getSprintDays,getSprintWorkdays,memberDailyRate,memberMeetingHours,memberTheoreticalMaxHours,memberTheoreticalMax,memberSprintCapacity,teamTotalCapacity,deliversSP,velocityMembers,memberAvailableHours,memberBaselineHours,memberAbsenceDays,commitmentRecommendation,velocityForecast,backlogForecast,forecastSprintEnd,upcomingSprints,forecastSamples,focusFactor,MIN_CAP_RATIO,PALETTES,derivePalette,contrastRatio,mixHex,parseCSV,parseFlexDate,detectSlashOrder,mapJiraColumns,buildFlowItems,flowDays,percentileNR,flowStats,throughputByWeek,isoWeek,mergeFlowItems};`,
     ctx,
   );
   return ctx.api;
