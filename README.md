@@ -330,7 +330,7 @@ Einstellungen → Daten → „↺ Zurücksetzen“ löscht nach einer Rückfrag
 ## Grenzen und FAQ
 
 **Welche Feiertage kennt der Planner?**
-Die bundesweiten österreichischen Feiertage der Jahre 2024 bis 2034. Karfreitag zählt als Feiertag. Landesfeiertage (z. B. Leopold) sowie 24. und 31. Dezember zählen nicht. Trag sie bei Bedarf als Abwesenheit ein. Andere Länder und eigene Feiertage gibt es nicht.
+Die bundesweiten österreichischen Feiertage der Jahre 2024 bis 2034. Nicht dabei sind der Karfreitag (seit 2019 kein allgemeiner Feiertag), Landesfeiertage (z. B. Leopold) sowie 24. und 31. Dezember. Wer an diesen Tagen frei hat, trägt das als Abwesenheit ein. Andere Länder und eigene Feiertage gibt es nicht.
 
 **Gibt es den Planner auf Englisch?**
 Nein, nur auf Deutsch.
