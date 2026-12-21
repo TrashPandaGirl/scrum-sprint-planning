@@ -55,4 +55,17 @@ Entscheidung User: Vorschau-Liste „Nächste Sprints“ im Velocity-Tab (2026-1
 ## Review README
 - Beim Nachprüfen gefunden, nicht behoben (Tool bleibt unverändert): „+ Nächster Sprint“ legt eine doppelte
   Sprint-Nummer an, wenn der nächste Sprint schon über „Nächste Sprints“ → „Anlegen“ existiert (13,14,15,16,16).
-  README gibt dafür einen Tipp. Außerdem zählt Karfreitag als Feiertag (in Österreich seit 2019 kein allgemeiner Feiertag mehr).
+  Behoben in #15 (siehe unten), README beschreibt das neue Verhalten. Außerdem zählt Karfreitag als Feiertag (in Österreich seit 2019 kein allgemeiner Feiertag mehr).
+
+# Fix: „+ Nächster Sprint“ legt doppelte Sprint-Nummer an (branch fix-next-sprint)
+Gibt es Sprint N+1 schon (z. B. über „Nächste Sprints“ → „Anlegen“), legte „+ Nächster Sprint“ einen zweiten Sprint N+1 an.
+- [x] Reine Funktion nextSprintIndex() im Rechenteil (vor „End of pure calculations“), in tests/load-calc.js freigeben
+- [x] newSprint(): vorhandenen Folgesprint öffnen statt neu anlegen (Velocity-Eintrag wie bisher), Hinweis-Toast
+- [x] Test in tests/planning.test.js
+- [x] Prüfen: npm test, node --check auf dem Script, Browser: Anlegen → + Nächster Sprint → keine Dublette
+
+## Review Fix
+- 87 Tests grün (1 neu), node --check auf dem Script ok.
+- Headless Chrome mit Beispielteam: Sprint 16 über „Anlegen“ → „+ Nächster Sprint“ öffnet 16 (keine Dublette, Toast),
+  nochmal → legt 17 neu an, von Sprint 13 aus → öffnet 14. Velocity-Eintrag wie bisher, keine Seitenfehler.
+- docs/DEVELOPMENT.md und README-Abschnitt zum Sprint-Lebenszyklus danach in PR #14 nachgezogen.

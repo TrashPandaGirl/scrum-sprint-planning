@@ -174,7 +174,7 @@ Ein Sprint ist **offen**, **aktiv** oder **beendet**:
 | Während des Sprints | | Trag bei „Abgeschlossen (SP)“ ein, was fertig ist. Daneben steht „…% erreicht · X von Y SP“. |
 | Sprint beenden | „⏹ Sprint beenden“ + Bestätigung | Status „✓ Sprint beendet“, das Feld ist gesperrt. Der Sprint wandert in die Velocity-Historie. |
 | Korrigieren | „↻ Erneut öffnen“ | Der Sprint ist wieder aktiv. Beim nächsten Beenden werden SP und Kap. % in der Historie überschrieben. |
-| Nächster Sprint | „+ Nächster Sprint“ | Legt Sprint N+1 an. Er beginnt am Enddatum des aktuellen Sprints, ist gleich lang und übernimmt Einheit und Meeting-Stunden. |
+| Nächster Sprint | „+ Nächster Sprint“ | Legt Sprint N+1 an. Er beginnt am Enddatum des aktuellen Sprints, ist gleich lang und übernimmt Einheit und Meeting-Stunden. Gibt es Sprint N+1 schon, etwa über „Nächste Sprints“ → „Anlegen“, öffnet der Knopf ihn, statt einen zweiten anzulegen. |
 
 **Was in die Velocity-Historie wandert** (bei aktivem Velocity-Modul), sowohl beim Beenden als auch bei „+ Nächster Sprint“:
 
@@ -182,8 +182,6 @@ Ein Sprint ist **offen**, **aktiv** oder **beendet**:
 - **SP:** der Wert aus „Abgeschlossen (SP)“
 - **Notiz:** die erste Zeile der Sprint-Notizen, nur wenn der Eintrag neu ist
 - **Kap. %:** Anteil eines voll besetzten Sprints, den das Team da war (Feiertage und Abwesenheiten der Personen mit „Liefert Story Points“). Das ist derselbe Wert wie die Kapazität in der SP-Empfehlung. Damit rechnen Empfehlung und Prognosen den Sprint auf volle Kapazität hoch: 18 SP bei 55 % zählen wie 33 SP bei vollem Team.
-
-**Tipp:** Wenn du den nächsten Sprint schon über „Nächste Sprints“ → „Anlegen“ erstellt hast, wechsle mit › dorthin. „+ Nächster Sprint“ legt sonst einen zweiten Sprint mit derselben Nummer an.
 
 „Sprint löschen“ (rechts in der oberen Leiste) löscht den aktuellen Sprint mit Story Points, Zielen, Abwesenheiten, Notizen und seinem Velocity-Eintrag. Das lässt sich nicht rückgängig machen. Den letzten verbleibenden Sprint kannst du nicht löschen.
 

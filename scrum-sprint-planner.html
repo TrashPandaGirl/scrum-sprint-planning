@@ -1269,6 +1269,12 @@ function forecastSprintEnd(k){
   const u=upcomingSprints(k)[k-1];
   return u&&u.sprint.end?parseDate(u.sprint.end):null;
 }
+// Index of the sprint numbered one above the current one, or -1. „+ Nächster Sprint“ opens it
+// instead of creating a second sprint with the same number (e.g. after „Anlegen“ in the preview).
+function nextSprintIndex(){
+  const nr=Number(curSprint().nr)+1;
+  return state.sprints.findIndex(s=>Number(s.nr)===nr);
+}
 
 // ─── Color schemes ───────────────────────────────────────────────────────────
 // Presets from the Wiener Stadtwerke design system: websafe (WCAG AA on white; used for
@@ -1437,6 +1443,16 @@ function newSprint(){
   // Save current UI state first
   saveUIToSprint();
   const sp=curSprint();
+  const next=nextSprintIndex();
+  if(next>-1){
+    syncSprintToVelocity(sp);
+    state.currentSprintIdx=next;
+    loadSprintToUI();
+    renderAll();
+    markDirty();
+    toast(`Sprint ${curSprint().nr} gibt es schon und ist jetzt geöffnet.`,'info',4000);
+    return;
+  }
   const newNr=sp.nr+1;
   // New sprint starts on the end date of the previous sprint (shared boundary).
   // Preserve the previous sprint's length (in calendar days).

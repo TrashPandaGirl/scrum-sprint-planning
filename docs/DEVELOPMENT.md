@@ -55,7 +55,7 @@ Module toggles (see State), KPI toggles, setup wizard, reset.
 
 ## Interactions & Behavior
 - **Sprint lifecycle:** `open` (Offen) → `running` (Aktiv, badge „● Aktiv" green) → `ended` (badge „✓ Sprint beendet"). Ending asks confirmation and upserts `{sprint: nr, sp: completedSP}` into velocity history. Ended sprints can be reopened.
-- **+ Nächster Sprint:** saves current, creates sprint nr+1 starting on the current sprint's end date with the same length in days (default 13 days if no start), carries over unit/meeting hours.
+- **+ Nächster Sprint:** saves current, creates sprint nr+1 starting on the current sprint's end date with the same length in days (default 13 days if no start), carries over unit/meeting hours. If sprint nr+1 already exists (e.g. created via „Anlegen“ in „Nächste Sprints“), it opens that one instead (`nextSprintIndex()`); the velocity entry is written either way.
 - **Delete sprint:** confirm („Endgültig löschen"); not allowed when only one sprint exists.
 - **Live recalculation** on every input change (`recalc()`), debounced autosave to localStorage (400ms).
 - **Save indicator** states: saved / exported / error; „unexported changes" flag cleared after JSON export.
