@@ -1,6 +1,45 @@
-# „Liefert Story Points“ pro Person (branch velocity-roles)
-- [x] Calc: deliversSP(m) (Standard nach Rolle), velocityMembers(); Empfehlung, Team-Kapazität, Abwesenheitstage nur daraus
-- [x] Team-Tab: Checkbox pro Person + Erklärung
-- [x] Kapazitätsliste, Abwesenheitstabelle, Planning Sheet: Personen ohne SP sichtbar, aber gekennzeichnet
-- [x] Tests, Syntax-Check, Browser-Check (alte Daten ohne Feld, Umschalten, Speichern)
-- [x] README
+# Flow-Tab: Jira-CSV-Import (branch flow-csv)
+Methoden nach Troy Magennis / Focused Objective, eigenständig umgesetzt (Workbooks sind CC BY-NC-SA, nichts kopiert).
+- [x] Rechenlogik + Tests: CSV-Parser (Komma/Semikolon, Anführungszeichen, Zeilenumbrüche), Datumsformate
+      (ISO, 21.12.2026, 21/Dez/26, 12/21/26 mit Spalten-Erkennung), Spalten-Erkennung DE/EN, Ticketliste,
+      Dauer inkl. Start- und Endtag, Perzentile, Durchsatz pro Woche, Zusammenführen nach Schlüssel
+- [x] Tab „Flow“ (Modul): Leerzustand mit Export-Anleitung, Import per Button und Drag & Drop
+- [x] Zuordnungsschritt mit Vorschau und Zählung (übernehmbar / offen / ungültig), Ersetzen oder Zusammenführen
+- [x] Auswertung: Kennzahlen, Durchsatz-Balken, Streudiagramm mit 50/85/95-%-Linien, Filter Typ + Zeitraum
+- [x] Ohne Startdatum: Lead Time, klar benannt
+- [x] JSON-Export enthält die Flow-Daten; nur Schlüssel/Typ/Daten/SP gespeichert
+- [x] Prüfen: Tests, Syntax-Check, Browser mit DE- und EN-Beispieldatei, hell/dunkel/Hochkontrast, schmal
+
+## Review
+- 79 Tests grün (12 neu in tests/flow.test.js), `node --check` auf dem extrahierten Script ok.
+- Browser mit 2 Beispieldateien geprüft (EN mit Startdatum → Cycle Time, DE mit Semikolon ohne Startdatum → Lead Time): Zuordnung, Zählung offen/ungültig, Zusammenführen bei anderer Basis abgelehnt, Ersetzen, Typ-/Zeitraumfilter, Speichern über Neuladen, Modul aus → Tab weg.
+- Hell, dunkel, Hochkontrast, 400 px breit: ok. Beim Test gefunden und behoben: Tickets nicht nach Datum sortiert (Zeitraum leer), Diagramme bei voller Breite eingerückt, Wochenbeschriftung überlappt schmal, Tab-Leiste mit 5 Tabs zu breit.
+- Offen, nicht Teil dieser Änderung: Die obere Button-Leiste läuft unter ~500 px schon vorher über.
+- Nachtrag: Wizard-Schritt 5 „Durchlaufzeit und Durchsatz aus Tickets auswerten?“ (Ja → Flow an, Nein → aus), Banner „in 5 Schritten“, Überschrift „Ticket-Import“, Texte tool-neutral (Jira o. ä.). Im Browser geprüft: Nein blendet den Tab aus, Ja wieder ein, keine Konsolenfehler.
+
+# Prognose-Ausbau (gleicher Branch flow-csv)
+Entscheidung User: Vorschau-Liste „Nächste Sprints“ im Velocity-Tab (2026-12-21).
+- [x] Rechenkern mit Sprint-Parameter: getSprintDays/memberAvailableHours/memberBaselineHours/memberAbsenceDays/
+      commitmentRecommendation(avg, sp=curSprint()) → Kapazität für beliebige (auch geplante) Sprints
+- [x] Velocity hochrechnen: Kapazitätsfaktor beim Sprint-Ende im Velocity-Eintrag speichern (capRatio),
+      Spalte „Kapazität“ in der Historie (nachtragbar für alte Sprints), forecastSamples(): SP / Faktor,
+      Sprints unter 40 % zählen nicht, ohne Faktor wie bisher. Gilt für Monte Carlo und SP-Empfehlung (Ø3).
+- [x] Einstellungen „Prognose“: letzte n Sprints (3–12, alle), Simulationen 10.000–100.000 (Schritt 10.000),
+      Hochrechnung an/aus; gespeichert in state.forecast (JSON-Export)
+- [x] Modul „Fokus-Faktor“: aus → Feld + Spaltenkopf + Hinweis weg, Grid ohne Lücke, Rechnung mit 100 %
+- [x] upcomingSprints(k): aktueller + angelegte + geplante Sprints (Termine wie „+ Nächster Sprint“);
+      forecastSprintEnd darauf umstellen
+- [x] Abschnitt „Nächste Sprints“ (Velocity-Tab): Anzahl 3–8, je Sprint Datum, Feiertage, Abwesenheiten,
+      Kapazität, SP-Prognose 85/50 %, „Anlegen“/„Öffnen“; Hinweis: Krankenstände nicht vorhersehbar
+- [x] Backlog-Prognose mit Kapazität je Sprint statt „danach voll“ (backlogForecast nimmt Faktor-Liste)
+- [x] Prüfen: Tests (neu + bestehende), node --check, Browser (Karten, Einstellungen, Vorschau, Fokus aus,
+      schmal, hell/dunkel), README
+
+## Review Prognose-Ausbau
+- 86 Tests grün (7 neu in tests/planning.test.js), node --check ok, alle bestehenden Tests unverändert grün.
+- Browser mit 4 Personen (1 SM), 8 Sprints Historie (teils mit Kapazität, einer mit 30 %), Sprint über Weihnachten:
+  Hochrechnung und Auslassen wie von Hand gerechnet, Empfehlung Ø 31 × 78 % = 22–24 SP, Vorschau (Feiertage 1.1./6.1.,
+  Abwesenheiten in angelegtem Sprint 43 → 53 %), Anlegen/Öffnen, Sprint-Ende speichert capRatio 0,783, Einstellungen
+  (n, 100.000 Durchläufe: alle drei Prognosen zusammen 42 ms), gespeichert über Neuladen, Fokus aus (Feld weg, Grid
+  ohne Lücke, Kapazität 14,3 → 19,4 d), 400 px hell, dunkel, keine Konsolenfehler.
+- Nebenbei behoben: toggleModule setzte bei fehlendem Modul-Eintrag !undefined = true, der erste Klick tat nichts.
