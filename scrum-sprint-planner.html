@@ -899,7 +899,8 @@ function getAustrianHolidays(year){
   const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const h={};
   [['01-01','Neujahr'],['01-06','Heilige Drei Könige'],['05-01','Staatsfeiertag'],['08-15','Mariä Himmelfahrt'],['10-26','Nationalfeiertag'],['11-01','Allerheiligen'],['12-08','Mariä Empfängnis'],['12-25','Christtag'],['12-26','Stefanitag']].forEach(([d,n])=>h[`${year}-${d}`]=n);
-  h[fmt(add(e,-2))]='Karfreitag';h[fmt(e)]='Ostersonntag';h[fmt(add(e,1))]='Ostermontag';h[fmt(add(e,39))]='Christi Himmelfahrt';h[fmt(add(e,49))]='Pfingstsonntag';h[fmt(add(e,50))]='Pfingstmontag';h[fmt(add(e,60))]='Fronleichnam';
+  // Karfreitag is no general public holiday since 2019, so it is not in the list
+  h[fmt(e)]='Ostersonntag';h[fmt(add(e,1))]='Ostermontag';h[fmt(add(e,39))]='Christi Himmelfahrt';h[fmt(add(e,49))]='Pfingstsonntag';h[fmt(add(e,50))]='Pfingstmontag';h[fmt(add(e,60))]='Fronleichnam';
   return h;
 }
 const HOLIDAYS={};
@@ -1269,6 +1270,12 @@ function forecastSprintEnd(k){
   const u=upcomingSprints(k)[k-1];
   return u&&u.sprint.end?parseDate(u.sprint.end):null;
 }
+// Index of the sprint numbered one above the current one, or -1. „+ Nächster Sprint“ opens it
+// instead of creating a second sprint with the same number (e.g. after „Anlegen“ in the preview).
+function nextSprintIndex(){
+  const nr=Number(curSprint().nr)+1;
+  return state.sprints.findIndex(s=>Number(s.nr)===nr);
+}
 
 // ─── Color schemes ───────────────────────────────────────────────────────────
 // Presets from the Wiener Stadtwerke design system: websafe (WCAG AA on white; used for
@@ -1437,6 +1444,16 @@ function newSprint(){
   // Save current UI state first
   saveUIToSprint();
   const sp=curSprint();
+  const next=nextSprintIndex();
+  if(next>-1){
+    syncSprintToVelocity(sp);
+    state.currentSprintIdx=next;
+    loadSprintToUI();
+    renderAll();
+    markDirty();
+    toast(`Sprint ${curSprint().nr} gibt es schon und ist jetzt geöffnet.`,'info',4000);
+    return;
+  }
   const newNr=sp.nr+1;
   // New sprint starts on the end date of the previous sprint (shared boundary).
   // Preserve the previous sprint's length (in calendar days).

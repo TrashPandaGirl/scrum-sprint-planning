@@ -50,3 +50,42 @@ Entscheidung User: Vorschau-Liste „Nächste Sprints“ im Velocity-Tab (2026-1
   (n, 100.000 Durchläufe: alle drei Prognosen zusammen 42 ms), gespeichert über Neuladen, Fokus aus (Feld weg, Grid
   ohne Lücke, Kapazität 14,3 → 19,4 d), 400 px hell, dunkel, keine Konsolenfehler.
 - Nebenbei behoben: toggleModule setzte bei fehlendem Modul-Eintrag !undefined = true, der erste Klick tat nichts.
+
+# README als Anleitung für Scrum Master (branch readme-anleitung)
+- [x] Alte README unverändert nach docs/DEVELOPMENT.md, Verweise geprüft (nur tasks/lessons.md angepasst)
+- [x] Verhalten aus scrum-sprint-planner.html nachgelesen (UI-Texte, WIZARD_STEPS, MODULE_DEFS, Rechenfunktionen)
+- [x] 6 Screenshots mit erfundenem Team „Polarstern“ und erfundener Jira-CSV (headless Chrome, 1210 px breit) in docs/img/
+- [x] Neue README auf Deutsch: Download, Inhalt, Start, Daten, Erste Schritte, Sprint planen, Lebenszyklus,
+      Velocity, Flow, Einstellungen, Grenzen/FAQ, Glossar, Verweis auf docs/DEVELOPMENT.md und npm test
+- [x] Prüfen: npm test, HTML unverändert, Links und Bilder im Repo
+
+## Review README
+- Beim Nachprüfen gefunden, nicht behoben (Tool bleibt unverändert): „+ Nächster Sprint“ legt eine doppelte
+  Sprint-Nummer an, wenn der nächste Sprint schon über „Nächste Sprints“ → „Anlegen“ existiert (13,14,15,16,16).
+  Behoben in #15 (siehe unten), README beschreibt das neue Verhalten. Außerdem zählte Karfreitag als Feiertag (in Österreich seit 2019 kein allgemeiner Feiertag mehr), behoben in #16.
+
+# Fix: „+ Nächster Sprint“ legt doppelte Sprint-Nummer an (branch fix-next-sprint)
+Gibt es Sprint N+1 schon (z. B. über „Nächste Sprints“ → „Anlegen“), legte „+ Nächster Sprint“ einen zweiten Sprint N+1 an.
+- [x] Reine Funktion nextSprintIndex() im Rechenteil (vor „End of pure calculations“), in tests/load-calc.js freigeben
+- [x] newSprint(): vorhandenen Folgesprint öffnen statt neu anlegen (Velocity-Eintrag wie bisher), Hinweis-Toast
+- [x] Test in tests/planning.test.js
+- [x] Prüfen: npm test, node --check auf dem Script, Browser: Anlegen → + Nächster Sprint → keine Dublette
+
+## Review Fix
+- 87 Tests grün (1 neu), node --check auf dem Script ok.
+- Headless Chrome mit Beispielteam: Sprint 16 über „Anlegen“ → „+ Nächster Sprint“ öffnet 16 (keine Dublette, Toast),
+  nochmal → legt 17 neu an, von Sprint 13 aus → öffnet 14. Velocity-Eintrag wie bisher, keine Seitenfehler.
+- docs/DEVELOPMENT.md und README-Abschnitt zum Sprint-Lebenszyklus danach in PR #14 nachgezogen.
+
+# Fix: Karfreitag ist kein Feiertag mehr (branch fix-karfreitag)
+Seit 2019 ist Karfreitag in Österreich kein allgemeiner Feiertag mehr; der Planner zog ihn trotzdem als Feiertag ab.
+- [x] getAustrianHolidays(): Karfreitag entfernen (15 statt 16 Feiertage pro Jahr)
+- [x] Tests anpassen: holidays (Anzahl, Karfreitag nicht drin), capacity + recommendation (Ostersprint 2025: 9 statt 8 Arbeitstage)
+- [x] Prüfen: npm test, node --check, Browser: Sprint mit Karfreitag zeigt ihn als normalen Arbeitstag
+
+## Review Karfreitag
+- 87 Tests grün (Erwartungen angepasst: 15 Feiertage/Jahr, Ostersprint 2025 mit 9 Arbeitstagen, Abwesenheit-auf-Feiertag-Tests
+  nutzen jetzt Ostermontag), node --check ok.
+- Headless Chrome, Sprint 22.3.–4.4.2027: Fr 26. ohne Feiertags-Markierung, 9 Arbeitstage, Empfehlung „1 Feiertag“, keine Seitenfehler.
+- Die KPI-Kachel „Arbeitstage“ zählt bei den Feiertagen auch Ostersonntag mit („2 Feiertage“), das war schon vorher so.
+- README-FAQ zu Feiertagen danach in PR #14 nachgezogen.
