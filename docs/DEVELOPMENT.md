@@ -138,7 +138,10 @@ Avatar palette: `#9FE1CB #B5D4F4 #F4C0D1 #FAC775 #CED0F6 #C0DD97 #F5C4B3`.
 - Spacing: grid gaps 10px; section gaps ~20px.
 
 ## Assets
-Logo: sprint loop with check mark (`icon/sprint-planner.svg`), embedded in the HTML as a data-URI favicon, so the app stays one file. No other images. UI icons (theme, clipboard, trash, folder, gear, close) are inline SVG symbols from a sprite at the top of `<body>` (stroke `currentColor`, class `.ico`, `aria-hidden`; icon-only buttons carry an `aria-label`). Remaining glyphs are plain Unicode (◑ ▶ ✓ × ‹ ›); decorative emoji only appear inside German copy (wizard options, toasts). External libs via CDN: html2canvas 1.4.1, jsPDF 2.5.1 (PDF planning sheet).
+Logo: sprint loop with check mark (`icon/sprint-planner.svg`), embedded in the HTML as a data-URI favicon, so the app stays one file. No other images. UI icons (theme, clipboard, trash, folder, gear, close) are inline SVG symbols from a sprite at the top of `<body>` (stroke `currentColor`, class `.ico`, `aria-hidden`; icon-only buttons carry an `aria-label`). Remaining glyphs are plain Unicode (◑ ▶ ✓ × ‹ ›); decorative emoji only appear inside German copy (wizard options, toasts). External libs for the planning sheet: html2canvas 1.4.1 and jsPDF 2.5.1, embedded unmodified at the end of the HTML (no CDN).
+
+## Offline & security
+The app makes no network requests. A Content-Security-Policy in the `<head>` blocks `fetch`/XHR/WebSocket, external scripts, styles, images, fonts and frames, and form submits. `tests/offline.test.js` checks the policy, that no external files are referenced, and that both libraries match their published SHA-512 checksums. Limits: a CSP does not block navigation to another site, and `'unsafe-inline'` is needed for the inline script and handlers. Data stays unencrypted in the browser's `localStorage` and in exported files.
 
 ## Files
 - `scrum-sprint-planner.html` — complete source (CSS in `<style>`, markup, JS in `<script>`). Key functions: `getAustrianHolidays`, `memberSprintCapacity`, `teamTotalCapacity`, `recalc`, `toggleSprintStarted`, `confirmEndSprint`, `syncSprintToVelocity`, `newSprint`, `deleteSprint`, `applyModules`, `renderVelocityChart`, `exportFile`/`handleImport`, `saveToLocal`/`loadFromLocal`.

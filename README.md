@@ -56,7 +56,7 @@ Das Logo steht nur im Browser-Tab. Das Icon einer Datei am Desktop kommt vom Bet
   - „↑ Laden ▾“ → „Aus Zwischenablage laden“: für Daten, die dir jemand über das Zwischenablage-Symbol neben „Speichern“ in den Chat kopiert hat.
 
   Laden ersetzt den ganzen Stand im Browser, ohne Rückfrage. Speicher vorher, wenn du deinen Stand behalten willst.
-- **Internet:** Für den Export des [Planning Sheet](#planning-sheet) lädt die Seite zwei Bibliotheken von cdnjs.cloudflare.com (html2canvas und jsPDF). Alles andere läuft lokal. Deine Daten gehen an keinen Server.
+- **Internet:** Nicht nötig. Der Planner läuft komplett offline, auch der Export des [Planning Sheet](#planning-sheet), und Netzwerkzugriffe sind in der Datei gesperrt. Deine Daten gehen an keinen Server.
 
 ## Erste Schritte
 

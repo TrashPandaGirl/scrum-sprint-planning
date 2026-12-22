@@ -1,3 +1,10 @@
+# Planner wirklich offline (2026-12-22)
+- [x] html2canvas 1.4.1 und jsPDF 2.5.1 unverändert einbetten, Prüfsummen gegen npm und cdnjs abgeglichen
+- [x] Content-Security-Policy: keine Netzwerkzugriffe, keine externen Dateien
+- [x] Test `tests/offline.test.js`
+- [x] Browser: PDF- und PNG-Export, Sperre, CSV-Import, JSON-Export, keine externen Anfragen
+Danach (eigener Schritt): Jira-Export-Skript samt Security-Konzept, Lauf mit echten Daten erst nach Freigabe.
+
 # Flow-Tab: Jira-CSV-Import (branch flow-csv)
 Methoden nach Troy Magennis / Focused Objective, eigenständig umgesetzt (Workbooks sind CC BY-NC-SA, nichts kopiert).
 - [x] Rechenlogik + Tests: CSV-Parser (Komma/Semikolon, Anführungszeichen, Zeilenumbrüche), Datumsformate
